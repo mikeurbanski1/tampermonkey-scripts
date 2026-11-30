@@ -122,6 +122,8 @@ export class ActivityUpdater extends AbstractUpdater {
             columnsToExtract.map((col) => footerData[col] || ''),
         ];
 
+        const tableText = tableRows.map((row) => row.join('\t')).join('\n');
+
         const firstFooterCell = lapsTable.find('tfoot tr').first().find('td').first();
 
         const origText = firstFooterCell.text();
@@ -133,7 +135,7 @@ export class ActivityUpdater extends AbstractUpdater {
             )
             .on('click', (e) => {
                 e.preventDefault();
-                const tableText = tableRows.map((row) => row.join('\t')).join('\n');
+
                 navigator.clipboard.writeText(tableText).then(
                     () => {
                         console.log('Lap table copied to clipboard');
