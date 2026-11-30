@@ -6938,7 +6938,8 @@
       var pathRegexes = {
         raceOverview: /\/race\/[\w-]+\/\d+/,
         raceResult: /\/race\/[\w-]+\/\d+\/\w+/,
-        raceTopLevel: /\/race\/[\w-]+/
+        raceTopLevel: /\/race\/[\w-]+/,
+        raceResultsSummary: /\/race\/[\w-]+\/\d+\/results(\/start)?/
       };
       var RaceResultsUpdater = class extends AbstractUpdater_1.AbstractUpdater {
         constructor() {
@@ -6950,6 +6951,7 @@
         run(settings) {
           Object.entries(pathRegexes).forEach(([key, regex]) => {
             if (regex.test(window.location.pathname)) {
+              console.log(`Running ${key} updater`);
               switch (key) {
                 case "raceOverview":
                   this.raceOverview(settings);
@@ -6960,6 +6962,9 @@
                 case "raceTopLevel":
                   this.raceTopLevel(settings);
                   break;
+                case "raceResultsSummary":
+                  this.raceResultsSummary(settings);
+                  break;
                 default:
                   console.warn(`No mapping for ${key} found`);
                   break;
@@ -6968,19 +6973,21 @@
           });
         }
         raceTopLevel(_) {
-          (0, jquery_1.default)("h3").each((_2, h3) => {
-            const text = (0, jquery_1.default)(h3).text();
-            if (text === "Last winners" || text === "Most wins") {
-              (0, jquery_1.default)("ul", (0, jquery_1.default)(h3).next()).find("li").each((_3, li) => {
+          (0, jquery_1.default)("h4").each((_2, header) => {
+            const text = (0, jquery_1.default)(header).text();
+            console.log(text);
+            if (text === "Last winners" || text === "Most wins" || text === "Most stage wins") {
+              (0, jquery_1.default)("li", (0, jquery_1.default)(header).next()).each((_3, li) => {
                 const children = (0, jquery_1.default)(li).children();
-                children.eq(1).text("Spoiler removed");
-                if (children.length > 3) {
-                  children.eq(2).text("");
+                if (text === "Last winners") {
+                  children.eq(2).text("Spoiler removed");
+                } else {
+                  children.eq(1).text("Spoiler removed");
+                  children.eq(2).text("Spoiler removed");
                 }
               });
             }
           });
-          const a = (0, jquery_1.default)("h3")[2];
         }
         raceResult(_, tag = "table") {
           const isOneDayRace = window.location.pathname.endsWith("result");
@@ -6992,12 +6999,64 @@
               (0, jquery_1.default)(firstChild).next().text("Spoilers removed");
             }
           });
+          (0, jquery_1.default)(".mt10 h3").each((_2, h3) => {
+            const text = (0, jquery_1.default)(h3).text();
+            if (text.startsWith("Finish photo")) {
+              this.replaceSpoilerBody(h3);
+            }
+          });
+          (0, jquery_1.default)("h4").each((_2, header) => {
+            const text = (0, jquery_1.default)(header).text().trim();
+            if (text === "Race information") {
+              const infoList = (0, jquery_1.default)(header).next("ul");
+              infoList.children("li").each((_3, li) => {
+                const values = (0, jquery_1.default)(li).children("div");
+                if (values.length < 2) {
+                  return;
+                }
+                const label = values.eq(0).text().trim().toLowerCase();
+                if (label.includes("won")) {
+                  values.eq(1).text("Spoiler removed");
+                }
+              });
+            } else if (text === "Story of the day" || text === "Key events") {
+              (0, jquery_1.default)(header).next().text("Spoiler removed");
+            }
+          });
         }
         raceOverview(_) {
-          (0, jquery_1.default)("h3").each((_2, h3) => {
-            const text = (0, jquery_1.default)(h3).text();
+          (0, jquery_1.default)("h4").each((_2, h) => {
+            const text = (0, jquery_1.default)(h).text();
+            console.log(text);
             if (text.startsWith("Result") || text === "Stage winners") {
-              this.replaceSpoilerBody(h3);
+              this.replaceSpoilerBody(h);
+            }
+          });
+        }
+        raceResultsSummary(_) {
+          (0, jquery_1.default)("h2").each((_2, h2) => {
+            if ((0, jquery_1.default)(h2).text().trim() === "Winners and leaders") {
+              (0, jquery_1.default)(h2).next().find("table").each((index, table) => {
+                if (index === 0) {
+                  (0, jquery_1.default)(table).find("tbody tr").each((_3, tr) => {
+                    const children = (0, jquery_1.default)(tr).children();
+                    if (children.length >= 5) {
+                      children.eq(3).text("Spoiler removed");
+                      children.eq(4).text("Spoiler removed");
+                    }
+                  });
+                } else if (index === 1) {
+                  (0, jquery_1.default)(table).find("tbody tr").each((_3, tr) => {
+                    const children = (0, jquery_1.default)(tr).children();
+                    if (children.length >= 5) {
+                      children.eq(1).text("Spoiler removed");
+                      children.eq(2).text("Spoiler removed");
+                      children.eq(3).text("Spoiler removed");
+                      children.eq(4).text("Spoiler removed");
+                    }
+                  });
+                }
+              });
             }
           });
         }

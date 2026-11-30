@@ -8,7 +8,8 @@
     "license": "ISC",
     "scripts": {
         "package": "pnpm '/^package-.+/'",
-        "package-procyclingstats-spoiler-free": "cd scripts/procyclingstats-spoiler-free && pnpm package"
+        "package-procyclingstats-spoiler-free": "cd scripts/procyclingstats-spoiler-free && pnpm package",
+        "package-garmin-connect": "cd scripts/garmin-connect && pnpm package"
     },
     "dependencies": {
         "dayjs": "^1.11.13",
